@@ -4,7 +4,7 @@
 **certified math oracle / 信任锚**——确定性、离线、可复现，结果带 Krawczyk 区间认证（可审计、不幻觉）。
 
 本目录是**现成的嵌入套件**：别的系统把它当成一个「调用工具」接进去，就能在各自场景里用到这块信任锚。
-所有适配器已对线上端点 `https://hongchenlingjing.com/mcp` 实测打通（见 `test/live-proof.out`）。
+所有适配器已对自托管端点 http://127.0.0.1:3000/mcp 实测打通（见 test/live-proof.out；公有端点已随网站下线，请先 node http-mcp-server.js 自托管）。
 
 ---
 
@@ -31,9 +31,9 @@
 ```
 挂上后，Agent 就多了一个 `solve` 工具，任何数学直接 offload 给灵数（避免 LLM 幻觉）。
 
-**方式 B · 远程托管端点（集中、共享）** — `mcp-configs/http-remote.json`
+**方式 B · 自托管 HTTP 端点（集中、共享）** — `mcp-configs/http-remote.json`（先 `node http-mcp-server.js`）
 ```json
-{ "mcpServers": { "lingshu": { "url": "https://hongchenlingjing.com/mcp" } } }
+{ "mcpServers": { "lingshu": { "url": "http://127.0.0.1:3000/mcp" } } }
 ```
 
 ---

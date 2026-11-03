@@ -13,7 +13,8 @@
 //   3. 错误信封照 MCP 规范解析：工具错误以 result.isError:true + HTTP 200 返回，
 //      文本在 result.content[0].text（JSON 字符串），绝不可只看 result 是否存在。
 
-const ENDPOINT = (process.env.LINGSHU_ENDPOINT || 'https://hongchenlingjing.com/mcp').replace(/\/+$/, '');
+// 公有托管端点 https://hongchenlingjing.com/mcp 已随网站下线；请本地自托管：node http-mcp-server.js（默认 http://127.0.0.1:3000/mcp）。
+const ENDPOINT = (process.env.LINGSHU_ENDPOINT || 'http://127.0.0.1:3000/mcp').replace(/\/+$/, '');
 
 async function rpc(method, params, sessionId) {
   const headers = {
