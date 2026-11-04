@@ -11,7 +11,7 @@ REGION = "ap-guangzhou"
 PREFIX = "lingshu-solver/"
 
 base = os.path.dirname(os.path.abspath(__file__))
-files = ["privacy.html", "terms.html", "pricing.html"]
+files = ["privacy.html", "terms.html"]
 
 config = CosConfig(Region=REGION, SecretId=SECRET_ID, SecretKey=SECRET_KEY)
 client = CosS3Client(config)

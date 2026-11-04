@@ -4,7 +4,7 @@
 const { solve } = require('./lingshu-client');
 
 async function trustedSolve(problem, meta = {}) {
-  const r = await solve(problem, { honorPaid: true });
+  const r = await solve(problem);
   if (r.isError) throw new Error('trustedSolve 失败: ' + JSON.stringify(r.data));
   const d = r.data;
   const first = d.solutions && d.solutions[0];

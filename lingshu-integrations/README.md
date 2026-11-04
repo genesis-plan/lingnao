@@ -4,7 +4,7 @@
 **certified math oracle / 信任锚**——确定性、离线、可复现，结果带 Krawczyk 区间认证（可审计、不幻觉）。
 
 本目录是**现成的嵌入套件**：别的系统把它当成一个「调用工具」接进去，就能在各自场景里用到这块信任锚。
-所有适配器已对自托管端点 http://127.0.0.1:3000/mcp 实测打通（见 test/live-proof.out；公有端点已随网站下线，请先 node http-mcp-server.js 自托管）。
+所有适配器已对本地 stdio 端点 `npx -y lingshu-solver` 实测打通（见 test/live-proof.out；原公有托管端点已随网站下线，本仓库不再内置 HTTP 服务）。
 
 ---
 
@@ -31,9 +31,9 @@
 ```
 挂上后，Agent 就多了一个 `solve` 工具，任何数学直接 offload 给灵数（避免 LLM 幻觉）。
 
-**方式 B · 自托管 HTTP 端点（集中、共享）** — `mcp-configs/http-remote.json`（先 `node http-mcp-server.js`）
+**方式 B · 集中式 stdio 配置（共享同一份配置）** — `mcp-configs/http-remote.json`
 ```json
-{ "mcpServers": { "lingshu": { "url": "http://127.0.0.1:3000/mcp" } } }
+{ "mcpServers": { "lingshu": { "command": "npx", "args": ["-y", "lingshu-solver"] } } }
 ```
 
 ---
@@ -80,6 +80,4 @@ PASS C1 lingjing compute-layer
 
 ## 4. 信任制说明（调用方须知）
 
-免费路径 `honorPaid: true` 声明即放行，不验证、不扣余额（信任制）。
-若你/你的 Agent 把它用于产品或商业/自动化流程，请按返回 `support` 块里的入口付费支持（¥0.01/次，固定价、无套餐）。
-个人/评估用途可免费继续使用——这正是"发挥最大作用"的设计：愿意付的人有入口，不愿意付也不挡。
+本地 stdio 永久免费、离线、不限次；具体使用权限以仓库 LICENSE 为准。

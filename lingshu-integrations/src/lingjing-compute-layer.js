@@ -4,7 +4,7 @@
 const { solve } = require('./lingshu-client');
 
 async function computeTrusted(problem) {
-  const r = await solve(problem, { honorPaid: true });
+  const r = await solve(problem);
   if (r.isError) {
     return { ok: false, certified: false, error: r.data };
   }

@@ -1,7 +1,8 @@
 {
   "mcpServers": {
     "lingshu": {
-      "url": "http://127.0.0.1:3000/mcp"
+      "command": "npx",
+      "args": ["-y", "lingshu-solver"]
     }
   }
 }

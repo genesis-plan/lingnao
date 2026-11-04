@@ -1,4 +1,4 @@
-// probe.js — 实测线上协议是否跑通（用免费路径 honorPaid，无需 key）
+// probe.js — 实测 stdio 协议是否跑通（本地 npx lingshu-solver，无需 key）
 const { solve, health, ENDPOINT } = require('../src/lingshu-client');
 
 (async () => {
@@ -6,7 +6,7 @@ const { solve, health, ENDPOINT } = require('../src/lingshu-client');
   try {
     const h = await health();
     log.push('[health] version=' + (h.version || h.serverVersion || '?') +
-      ' metering=' + (h.metering) + ' tools=' + JSON.stringify(h.tools || []));
+      ' tools=' + JSON.stringify(h.tools || []));
   } catch (e) {
     log.push('[health] FAIL ' + e.message);
   }
@@ -19,7 +19,7 @@ const { solve, health, ENDPOINT } = require('../src/lingshu-client');
   ];
   for (const expr of cases) {
     try {
-      const r = await solve(expr, { honorPaid: true });
+      const r = await solve(expr);
       if (r.isError) {
         log.push('[solve] ' + expr + ' → ERROR: ' + JSON.stringify(r.data));
       } else {

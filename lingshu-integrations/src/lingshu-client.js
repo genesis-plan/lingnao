@@ -4,17 +4,22 @@
 //
 // 用法：
 //   const { solve, health } = require('./lingshu-client');
-//   const r = await solve('x^2 - 2 = 0', { honorPaid: true });
+//   const r = await solve('x^2 - 2 = 0');
 //   // r.data.certified === true  →  结果带 Krawczyk 区间认证（可复现、不幻觉）
 //
 // 设计铁律（务必保留）：
-//   1. 免费路径合法：honorPaid:true 声明即放行，不验证、不扣余额（信任制）。
+//   1. 灵数求解器本地 stdio 永久免费、离线、不限次；公有托管端点已随网站下线。
+//      若需 HTTP 形态，请用本仓库 mcp-server.js 自行以 stdio→HTTP 桥接，或设置 LINGSHU_ENDPOINT 指向你的自托管端点。
 //   2. 认证结果不丢：返回 data.certified / data.provenCount / data.solutions，供调用方自检。
 //   3. 错误信封照 MCP 规范解析：工具错误以 result.isError:true + HTTP 200 返回，
 //      文本在 result.content[0].text（JSON 字符串），绝不可只看 result 是否存在。
 
-// 公有托管端点 https://hongchenlingjing.com/mcp 已随网站下线；请本地自托管：node http-mcp-server.js（默认 http://127.0.0.1:3000/mcp）。
-const ENDPOINT = (process.env.LINGSHU_ENDPOINT || 'http://127.0.0.1:3000/mcp').replace(/\/+$/, '');
+// 自托管 HTTP 端点：本仓库不再内置 HTTP 服务（原 HTTP 计费宿主已随付费功能下线删除）。
+// 如需 HTTP 形态，请用任意 MCP stdio→HTTP 桥接自行托管，并设置 LINGSHU_ENDPOINT 指向它。
+const ENDPOINT = (process.env.LINGSHU_ENDPOINT || '').replace(/\/+$/, '');
+if (!ENDPOINT) {
+  throw new Error('lingshu-client: 请设置环境变量 LINGSHU_ENDPOINT 指向你的自托管 HTTP 端点（本仓库已无内置 HTTP 服务；推荐改用 stdio：npx -y lingshu-solver）。');
+}
 
 async function rpc(method, params, sessionId) {
   const headers = {
@@ -64,8 +69,8 @@ async function callTool(name, args, sid) {
 }
 
 // 调用 solve。入参支持两种写法：
-//   solve('x^2 - 2 = 0', { honorPaid: true })
-//   solve(['x^2 - 2 = 0', 'y + 1 = 0'], { honorPaid: true })
+//   solve('x^2 - 2 = 0')
+//   solve(['x^2 - 2 = 0', 'y + 1 = 0'])
 // 线上 solve 工具的实参是 equations: string[]，这里自动归一化。
 // 返回 { isError, raw, data } —— data 含 certified / provenCount / solutions / diagnostics 等。
 async function solve(input, opts = {}) {
@@ -89,17 +94,6 @@ async function solve(input, opts = {}) {
   return { isError: !!result.isError, raw: result, data };
 }
 
-// 调用 pay（建单 / 自助入账）
-async function pay(opts = {}) {
-  const sid = await newSession();
-  const r = await callTool('pay', opts, sid);
-  const result = r.result;
-  const text = result && result.content && result.content[0] && result.content[0].text;
-  let data = null;
-  try { data = text ? JSON.parse(text) : null; } catch (e) { data = { parseError: String(e), text }; }
-  return { isError: result ? !!result.isError : true, raw: result, data };
-}
-
 // 线上健康态（HTTP GET，非 MCP）
 async function health() {
   const url = ENDPOINT.replace(/\/mcp\/?$/, '') + '/health';
@@ -107,4 +101,4 @@ async function health() {
   return res.json();
 }
 
-module.exports = { solve, pay, health, callTool, newSession, ENDPOINT };
+module.exports = { solve, health, callTool, newSession, ENDPOINT };

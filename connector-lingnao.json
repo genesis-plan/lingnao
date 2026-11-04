@@ -15,7 +15,7 @@
     "pricing": {
       "model": "open-core / 免费分发",
       "connectorFree": true,
-      "note": "本连接器本身免费安装与使用（本地 stdio，零数据上云）。营收来自 B2B 年授权与 AIUC-1 合规生态，不在连接器内收费；不内置任何付费墙或套餐措辞。"
+      "note": "本连接器本身免费安装与使用（本地 stdio，零数据上云）；不内置任何付费墙或套餐措辞，具体商用授权以 LICENSE 为准。"
     },
     "mcp": {
       "transport": "stdio",
@@ -55,7 +55,7 @@
     },
     "auth": {
       "required": false,
-      "note": "无账号、无密钥即可本地运行；B2B 授权为线下商务，不在连接器内"
+      "note": "无账号、无密钥即可本地运行"
     }
   }
 }

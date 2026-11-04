@@ -6,7 +6,7 @@ const { solve } = require('./lingshu-client');
 // 入参 problem：单表达式字符串，或方程数组（多方程务必每项独立，如 ['3x+5y=7','2x-y=1']）
 // 返回 { ok, certified, answer, text, solutions, proof }
 async function routeMathToLingshu(problem, opts = {}) {
-  const r = await solve(problem, { honorPaid: true, ...opts });
+  const r = await solve(problem, { ...opts });
   if (r.isError) return { ok: false, certified: false, error: r.data };
   const d = r.data;
   return {

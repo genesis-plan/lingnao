@@ -83,7 +83,7 @@ LingNao = **reasoning-only**: perception / planning / causality / soundness / em
 - Commercial use requires prior written agreement: any for-profit product/service, SaaS/cloud/API exposure (paid or not), embedding in commercial distribution, redistribution/resale.
 - "LingNao / 灵脑" is a trademark; this license grants no trademark rights.
 
-Full terms: [LICENSE](LICENSE) ｜ commercial: [docs/06-商业授权与收费.md](docs/06-商业授权与收费.md)
+Full terms: [LICENSE](LICENSE).
 
 ## Contact
 

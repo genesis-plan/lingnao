@@ -1,6 +1,6 @@
 const { solve } = require('../src/lingshu-client');
 (async () => {
-  const r = await solve(['3*x+5*y=7', '2*x-y=1'], { honorPaid: true });
+  const r = await solve(['3*x+5*y=7', '2*x-y=1']);
   const d = r.data || {};
   const diag = d.diagnostics || {};
   console.log(JSON.stringify({

@@ -5,7 +5,7 @@ const { solve } = require('./lingshu-client');
 
 // label：业务名（如 "增值税应缴额"）；equations：把「应缴额 = 基数 × 率」写成方程数组
 async function validateComputation(label, equations) {
-  const r = await solve(equations, { honorPaid: true });
+  const r = await solve(equations);
   if (r.isError) return { label, trusted: false, reason: '求解失败', detail: r.data };
   const d = r.data;
   return {
