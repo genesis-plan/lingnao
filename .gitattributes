@@ -1,0 +1,5 @@
+# 让 GitHub 语言统计聚焦真正的实现代码：
+# 仓库里大量 HTML 是展示页与验证台，不是语言本体
+*.html linguist-detectable=false
+*.html linguist-documentation=true
+docs/** linguist-documentation=true
