@@ -7,6 +7,9 @@
 [![Non-LLM](https://img.shields.io/badge/core-non--LLM%20%2F%20deterministic-green)](docs/03-设计思想.md)
 [![npm](https://img.shields.io/badge/npm-lingnao--mcp-blue)](https://www.npmjs.com/package/lingnao-mcp)
 
+> **新核心（2026-12）：灵脑小模型 LNM-1 —— 给智能体用的独立、确定性状态转移小模型，见 [`micro/`](micro/README.md)。**
+> 一个模型 JSON + 单文件引擎，零第三方依赖、不联网、不调用大模型；输入 `state + actor + action`，输出 `ALLOW / ASK / DENY + nextState + 回执哈希`。支持 CLI / MCP / HTTP；`node micro/lingnao_micro.js --selftest` → **117 项通过**。旧版 65-op 推理服务保留在下方，作为历史能力。
+
 > **灵脑是面向「任意智能体」的确定性推理服务层——不做验证、不做审计，只做推理。**
 > 无论你的智能体跑在 Claude、GPT、自研 agent 还是机器人控制器上，只要它能发 MCP 调用，就能用同一个网关 `lingnao`（`op` + `args` → 结构化结论）拿到**确定性、不幻觉、可复现**的推理。
 > 推理能力由真实数学定理支撑：A\*/确定性 MCTS 做深思规划，do-演算做因果推理，PAC/VC 维做不确定性界，**Baire 纲 / 紧致性 / 代数簇 / 范德瓦尔登 / Cauchy–Lipschitz / Bertrand / 鸽笼原理 / 霍尔匹配 / Erdős–Szekeres / 欧拉路径** 共 10 个真实定理做数学健全性压力测试。
@@ -20,6 +23,19 @@
 | **不是** | 语言模型（不生成文本、无世界知识）、审计器、认证器、"绝对安全"的证明器、通用数学定理证明器（Coq/Lean 类），也不是验证/裁判层 |
 
 ---
+
+## 新核心：灵脑小模型 LNM-1（独立目录 `micro/`，可单独拷走）
+
+> 用数学建模把灵脑改造成一个**独立的、确定性的小模型**：带守卫的状态转移系统（GDTM），专门给智能体调用。不是神经网络、不是通用规划器；只做显式建模的单步状态转移。
+
+- 入口：`node micro/lingnao_micro.js step --model micro/models/refund.json --request-file micro/examples/verify_order.json`；也支持 `mcp`（单工具 `lingnao_step`）与 `serve`（`POST /step`）
+- 两个示例模型：
+  - `micro/models/refund.json`：`refund_workflow`，带数字额度的退款审批流（5 动作、5 状态变量、4 不变量）
+  - `micro/models/publish_flow.json`：`publish_flow`，**零数字状态字段**的内容发布审批流（阶段 / 角色 / 归属 / 禁止自审 / 敏感内容复审；8 动作、8 状态变量、4 不变量）
+- 演示：`node micro/examples/demo_refund_flow.js`（退款审批）；`node micro/examples/publish_flow_demo.js`（零数字内容发布，20 步）
+- 自检：`node micro/lingnao_micro.js --selftest` → **117 项通过**（含零数字发布模型 21 项、HTTP / MCP、不变量回滚、精确有理数与确定性测试）
+- 文档：[micro/README.md](micro/README.md) · 数学建模：[micro/MATH_MODEL.md](micro/MATH_MODEL.md)
+
 
 ## 为什么"任意智能体"都能用
 
