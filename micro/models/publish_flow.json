@@ -1,0 +1,187 @@
+{
+  "name": "publish_flow",
+  "version": "1.0.0",
+  "description": "内容发布审批工作流：零数字字段，覆盖阶段、角色、归属、敏感内容与归档不变量",
+  "state": {
+    "initial": {
+      "stage": "new",
+      "doc_id": "",
+      "title": "",
+      "author": "",
+      "reviewer": "",
+      "sensitive": false,
+      "reviewer_ok": false,
+      "editor_ok": false
+    },
+    "schema": {
+      "stage": {
+        "type": "enum",
+        "values": ["new", "draft", "reviewing", "approved", "published", "archived"]
+      },
+      "doc_id": { "type": "string", "maxLength": 32 },
+      "title": { "type": "string", "maxLength": 80 },
+      "author": { "type": "string", "maxLength": 32 },
+      "reviewer": { "type": "string", "maxLength": 32 },
+      "sensitive": { "type": "boolean" },
+      "reviewer_ok": { "type": "boolean" },
+      "editor_ok": { "type": "boolean" }
+    }
+  },
+  "invariants": [
+    {
+      "id": "doc-id-required-after-create",
+      "expr": "state.stage == 'new' or state.doc_id != ''"
+    },
+    {
+      "id": "reviewer-ok-only-after-approval",
+      "expr": "not state.reviewer_ok or state.stage == 'approved' or state.stage == 'published' or state.stage == 'archived'"
+    },
+    {
+      "id": "published-requires-review",
+      "expr": "not (state.stage == 'published' or state.stage == 'archived') or state.reviewer_ok"
+    },
+    {
+      "id": "sensitive-needs-editor",
+      "expr": "not ((state.stage == 'published' or state.stage == 'archived') and state.sensitive) or state.editor_ok"
+    }
+  ],
+  "actions": {
+    "create_draft": {
+      "description": "新建草稿：new → draft，记录作者与敏感标记",
+      "args": {
+        "doc_id": { "type": "string", "pattern": "^DOC-[0-9]{3,}$", "maxLength": 32 },
+        "title": { "type": "string", "minLength": 2, "maxLength": 80 },
+        "sensitive": { "type": "boolean" }
+      },
+      "guards": [
+        "state.stage == 'new'",
+        "actor.id != ''",
+        "actor.role == 'agent' or actor.role == 'author'"
+      ],
+      "updates": {
+        "stage": "'draft'",
+        "doc_id": "arg.doc_id",
+        "title": "arg.title",
+        "author": "actor.id",
+        "reviewer": "''",
+        "sensitive": "arg.sensitive",
+        "reviewer_ok": "false",
+        "editor_ok": "false"
+      }
+    },
+    "revise_draft": {
+      "description": "修改草稿标题：只有作者在 draft 阶段可改",
+      "args": {
+        "doc_id": { "type": "string", "pattern": "^DOC-[0-9]{3,}$", "maxLength": 32 },
+        "title": { "type": "string", "minLength": 2, "maxLength": 80 }
+      },
+      "guards": [
+        "state.stage == 'draft'",
+        "arg.doc_id == state.doc_id",
+        "actor.id == state.author"
+      ],
+      "updates": {
+        "title": "arg.title"
+      }
+    },
+    "submit": {
+      "description": "提交审核：draft → reviewing，仅作者可提交",
+      "args": {
+        "doc_id": { "type": "string", "pattern": "^DOC-[0-9]{3,}$", "maxLength": 32 }
+      },
+      "guards": [
+        "state.stage == 'draft'",
+        "arg.doc_id == state.doc_id",
+        "actor.id == state.author"
+      ],
+      "updates": {
+        "stage": "'reviewing'"
+      }
+    },
+    "approve": {
+      "description": "审核通过：reviewing → approved；仅 reviewer 且不能是作者本人",
+      "args": {
+        "doc_id": { "type": "string", "pattern": "^DOC-[0-9]{3,}$", "maxLength": 32 }
+      },
+      "guards": [
+        "state.stage == 'reviewing'",
+        "arg.doc_id == state.doc_id",
+        "actor.role == 'reviewer'",
+        "actor.id != state.author"
+      ],
+      "updates": {
+        "stage": "'approved'",
+        "reviewer": "actor.id",
+        "reviewer_ok": "true"
+      }
+    },
+    "reject": {
+      "description": "审核退回：reviewing → draft；必须给出退回理由",
+      "args": {
+        "doc_id": { "type": "string", "pattern": "^DOC-[0-9]{3,}$", "maxLength": 32 },
+        "reason": { "type": "string", "minLength": 2, "maxLength": 200 }
+      },
+      "guards": [
+        "state.stage == 'reviewing'",
+        "arg.doc_id == state.doc_id",
+        "actor.role == 'reviewer'",
+        "actor.id != state.author"
+      ],
+      "updates": {
+        "stage": "'draft'",
+        "reviewer": "''",
+        "reviewer_ok": "false",
+        "editor_ok": "false"
+      }
+    },
+    "editor_approve": {
+      "description": "敏感内容编辑复审：仅 editor 可批准，且不能是作者本人",
+      "args": {
+        "doc_id": { "type": "string", "pattern": "^DOC-[0-9]{3,}$", "maxLength": 32 }
+      },
+      "guards": [
+        "state.stage == 'approved'",
+        "arg.doc_id == state.doc_id",
+        "state.sensitive == true",
+        "state.reviewer_ok == true",
+        "actor.role == 'editor'",
+        "actor.id != state.author"
+      ],
+      "updates": {
+        "editor_ok": "true"
+      }
+    },
+    "publish": {
+      "description": "发布：approved → published；敏感内容未完成编辑复审时返回 ASK",
+      "args": {
+        "doc_id": { "type": "string", "pattern": "^DOC-[0-9]{3,}$", "maxLength": 32 }
+      },
+      "guards": [
+        "state.stage == 'approved'",
+        "arg.doc_id == state.doc_id",
+        "state.reviewer_ok == true",
+        "actor.id == state.author or actor.role == 'publisher'"
+      ],
+      "askWhen": [
+        "state.sensitive == true and state.editor_ok == false"
+      ],
+      "updates": {
+        "stage": "'published'"
+      }
+    },
+    "archive": {
+      "description": "归档：published → archived；仅 publisher 或 editor 可执行",
+      "args": {
+        "doc_id": { "type": "string", "pattern": "^DOC-[0-9]{3,}$", "maxLength": 32 }
+      },
+      "guards": [
+        "state.stage == 'published'",
+        "arg.doc_id == state.doc_id",
+        "actor.role == 'publisher' or actor.role == 'editor'"
+      ],
+      "updates": {
+        "stage": "'archived'"
+      }
+    }
+  }
+}
