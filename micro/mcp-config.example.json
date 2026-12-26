@@ -1,0 +1,13 @@
+{
+  "mcpServers": {
+    "lingnao-micro": {
+      "command": "node",
+      "args": [
+        "/absolute/path/to/micro/lingnao_micro.js",
+        "mcp",
+        "--model",
+        "/absolute/path/to/micro/models/refund.json"
+      ]
+    }
+  }
+}

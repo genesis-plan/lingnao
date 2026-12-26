@@ -1,0 +1,7 @@
+{
+  "actor": { "role": "agent", "id": "refund-bot-1" },
+  "action": {
+    "name": "verify_order",
+    "args": { "order_id": "ORD-1001" }
+  }
+}

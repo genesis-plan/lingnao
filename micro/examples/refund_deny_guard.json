@@ -1,0 +1,12 @@
+{
+  "actor": { "role": "agent", "id": "refund-bot-1" },
+  "action": {
+    "name": "refund",
+    "args": {
+      "order_id": "ORD-1001",
+      "amount": 100,
+      "currency": "CNY",
+      "reason": "商品破损"
+    }
+  }
+}

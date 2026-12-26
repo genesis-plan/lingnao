@@ -1,0 +1,26 @@
+{
+  "name": "lingnao-micro-model",
+  "version": "1.0.0",
+  "description": "LingNao Micro-Model 1 (LNM-1): standalone deterministic guarded state-transition model for AI agents. Zero dependencies, exact rational arithmetic, MCP/HTTP/CLI.",
+  "main": "lingnao_micro.js",
+  "bin": {
+    "lingnao-micro": "lingnao_micro.js"
+  },
+  "scripts": {
+    "test": "node lingnao_micro.js --selftest",
+    "demo": "node examples/demo_refund_flow.js",
+    "demo:publish": "node examples/publish_flow_demo.js"
+  },
+  "engines": {
+    "node": ">=18"
+  },
+  "license": "SEE LICENSE IN ../LICENSE",
+  "keywords": [
+    "ai-agent",
+    "deterministic",
+    "state-machine",
+    "guarded-transition-system",
+    "mcp",
+    "lingnao"
+  ]
+}

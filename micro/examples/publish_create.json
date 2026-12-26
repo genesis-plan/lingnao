@@ -1,0 +1,11 @@
+{
+  "actor": { "role": "author", "id": "alice" },
+  "action": {
+    "name": "create_draft",
+    "args": {
+      "doc_id": "DOC-101",
+      "title": "灵脑小模型说明",
+      "sensitive": false
+    }
+  }
+}

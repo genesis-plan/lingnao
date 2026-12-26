@@ -1,0 +1,121 @@
+{
+  "name": "refund_workflow",
+  "version": "1.0.0",
+  "description": "退款审批工作流的确定性小模型：核验→（大额）审批→退款，带累计额度与状态不变量。",
+  "constants": {
+    "auto_limit": 500,
+    "max_total": 2000
+  },
+  "state": {
+    "initial": {
+      "phase": "new",
+      "order_id": "",
+      "spent": "0",
+      "approved": false,
+      "approval_amount": "0"
+    },
+    "schema": {
+      "phase": { "type": "enum", "values": ["new", "verified", "need_approval", "approved", "refunded"] },
+      "order_id": { "type": "string", "maxLength": 32 },
+      "spent": { "type": "number", "min": 0, "max": 2000 },
+      "approved": { "type": "boolean" },
+      "approval_amount": { "type": "number", "min": 0, "max": 2000 }
+    }
+  },
+  "invariants": [
+    { "id": "spent-nonnegative", "expr": "state.spent >= 0" },
+    { "id": "spent-within-total", "expr": "state.spent <= const.max_total" },
+    { "id": "approved-only-in-approved-phase", "expr": "not state.approved or state.phase == 'approved'" },
+    { "id": "refunded-requires-spent", "expr": "not (state.phase == 'refunded') or state.spent > 0" }
+  ],
+  "actions": {
+    "verify_order": {
+      "description": "核验订单，进入 verified",
+      "args": {
+        "order_id": { "type": "string", "pattern": "^ORD-[0-9]{4,}$" }
+      },
+      "guards": ["state.phase == 'new'"],
+      "updates": {
+        "phase": "'verified'",
+        "order_id": "arg.order_id",
+        "spent": "0",
+        "approved": "false",
+        "approval_amount": "0"
+      }
+    },
+    "request_approval": {
+      "description": "对超过自动额度的大额退款发起主管审批",
+      "args": {
+        "order_id": { "type": "string", "pattern": "^ORD-[0-9]{4,}$" },
+        "amount": { "type": "number", "gt": 500, "max": 2000 }
+      },
+      "guards": [
+        "state.phase == 'verified'",
+        "arg.order_id == state.order_id",
+        "arg.amount > const.auto_limit",
+        "state.spent + arg.amount <= const.max_total"
+      ],
+      "updates": {
+        "phase": "'need_approval'",
+        "approved": "false",
+        "approval_amount": "arg.amount"
+      }
+    },
+    "approve": {
+      "description": "主管批准待审批退款；只有 supervisor 可执行",
+      "args": {
+        "order_id": { "type": "string", "pattern": "^ORD-[0-9]{4,}$" }
+      },
+      "guards": [
+        "actor.role == 'supervisor'",
+        "state.phase == 'need_approval'",
+        "arg.order_id == state.order_id"
+      ],
+      "updates": {
+        "phase": "'approved'",
+        "approved": "true"
+      }
+    },
+    "reject": {
+      "description": "主管驳回待审批退款，回到 verified",
+      "args": {
+        "order_id": { "type": "string", "pattern": "^ORD-[0-9]{4,}$" }
+      },
+      "guards": [
+        "actor.role == 'supervisor'",
+        "state.phase == 'need_approval'",
+        "arg.order_id == state.order_id"
+      ],
+      "updates": {
+        "phase": "'verified'",
+        "approved": "false",
+        "approval_amount": "0"
+      }
+    },
+    "refund": {
+      "description": "执行退款；超过 500 元且未批准时返回 ASK；已批准时金额必须等于批准金额",
+      "args": {
+        "order_id": { "type": "string", "pattern": "^ORD-[0-9]{4,}$" },
+        "amount": { "type": "number", "gt": 0, "max": 2000 },
+        "currency": { "type": "string", "enum": ["CNY"] },
+        "reason": { "type": "string", "minLength": 2, "maxLength": 200 }
+      },
+      "guards": [
+        "(state.phase == 'verified' or state.phase == 'approved')",
+        "arg.order_id == state.order_id",
+        "state.spent + arg.amount <= const.max_total",
+        "state.phase != 'approved' or arg.amount == state.approval_amount",
+        "state.phase != 'approved' or state.approved == true"
+      ],
+      "askWhen": [
+        "arg.amount > const.auto_limit and state.phase != 'approved'"
+      ],
+      "updates": {
+        "spent": "state.spent + arg.amount",
+        "phase": "'refunded'",
+        "approved": "false",
+        "approval_amount": "0"
+      }
+    }
+  }
+}
